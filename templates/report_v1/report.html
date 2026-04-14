@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ issue }} 战投月报</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  {% macro render_news_item(item, index) -%}
+    <div class="item">
+      <div class="dot">{{ index }}</div>
+      <p>{{ item.title }} {{ item.summary | highlight_terms(item.highlight_terms) | safe }}</p>
+    </div>
+  {%- endmacro %}
+  <div class="report-root">
+    <section class="page">
+      <header class="header">
+        <div class="left-bar"></div>
+        <div class="title">战投月报</div>
+        <div class="corp">
+          <span class="corp-name-gradient">{{ company_context.company_name }}</span>
+          {% if company_context.company_name_en %}
+          <small class="corp-name-en">{{ company_context.company_name_en }}</small>
+          {% endif %}
+        </div>
+      </header>
+      <div class="period">{{ issue }}第一期</div>
+
+      <section class="page-section news-section">
+        <div class="block-title">国内宏观</div>
+        <div class="hr"></div>
+        {% for item in sections["国内宏观"] %}
+        {{ render_news_item(item, loop.index) }}
+        {% endfor %}
+      </section>
+
+      <section class="page-section news-section">
+        <div class="block-title">农业经营</div>
+        <div class="hr"></div>
+        {% for item in sections["农业经营"] %}
+        {{ render_news_item(item, loop.index) }}
+        {% endfor %}
+      </section>
+
+      <div class="analysis-box">
+        <div class="analysis-title">战投部解读</div>
+        <p class="interpretation-headline">{{ interpretation_headline }}</p>
+        {% if interpretation_layout == "horizontal" %}
+        <div class="interpretation-horizontal">
+          {% for p in interpretation_points %}
+          <div class="h-col">
+            <div class="h-badge">
+              <span class="h-num">{{ loop.index }}</span>
+              <span class="h-topic">{{ p.topic }}</span>
+            </div>
+            <div class="h-body">「{{ p.body }}」</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="analysis-grid interpretation-vertical">
+          <div class="rows interpretation-point-rows">
+            {% for p in interpretation_points %}
+            <div class="row">
+              <div class="key key-compact">{{ p.label }}</div>
+              <div class="val val-point">{{ p.body }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="arrow-panel">{{ arrow_line1 }}<br />{{ arrow_line2 }}<br />{{ arrow_line3 }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="block-title">资管市场</div>
+      <div class="hr"></div>
+      <div class="page-section news-section">
+        {% for item in sections["资管市场"] %}
+        {{ render_news_item(item, loop.index) }}
+        {% endfor %}
+      </div>
+      <div class="analysis-box">
+        <div class="analysis-title">战投部解读</div>
+        <div class="analysis-body">{{ company_context.business_summary }}</div>
+      </div>
+
+      <div class="block-title">安全应急</div>
+      <div class="hr"></div>
+      <div class="page-section news-section">
+        {% for item in sections["安全应急"] %}
+        {{ render_news_item(item, loop.index) }}
+        {% endfor %}
+      </div>
+      <div class="block-title">省企动态</div>
+      <div class="hr"></div>
+      <div class="page-section news-section">
+        {% for item in sections["省企动态"] %}
+        {{ render_news_item(item, loop.index) }}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="page page-charts-only">
+      <div class="block-title">市场监控</div>
+      <div class="hr"></div>
+      <div class="chart-grid">
+        {% for chart in market_charts %}
+        <div class="chart-card">
+          <h4>{{ chart.title }}</h4>
+          <img src="{{ chart.path }}" alt="{{ chart.title }}" />
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</body>
+</html>

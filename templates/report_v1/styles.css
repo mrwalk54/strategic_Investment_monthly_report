@@ -1,0 +1,373 @@
+* { box-sizing: border-box; }
+:root {
+  --report-red: #9b0000;
+  --report-red-dark: #7f0000;
+  --ink: #111111;
+  --line: #b64040;
+  --pink-bg: #efd1d4;
+  --pink-row: #f6e4e6;
+}
+body {
+  margin: 0;
+  background: #dddddd;
+  font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", "SimHei", sans-serif;
+  color: var(--ink);
+}
+.report-root {
+  width: 190mm;
+  margin: 0 auto;
+  background: #fff;
+  padding: 8mm 10mm 7mm;
+}
+.page {
+  /* 按内容高度自然堆叠，避免短版心被强行撑满一屏造成板块间大段留白；PDF 分页由打印样式与内容控制 */
+  padding-bottom: 4mm;
+  border-bottom: 1px dashed #d8d8d8;
+}
+/* 市场监控单独起页时，不会再次获得 .report-root 的顶内边距，与首页版心上沿对齐 */
+.page.page-charts-only {
+  padding-top: 8mm;
+}
+.header {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.header .left-bar {
+  width: 22px;
+  height: 50px;
+  background: var(--report-red);
+}
+.header .title {
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: 1px;
+  /* 过粗会在小字号/印刷引擎里糊成一团 */
+  font-weight: 700;
+}
+.header .corp {
+  flex: 1;
+  align-self: stretch;
+  background: var(--report-red);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.15;
+  padding: 6px 4px 5px;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+/* 酒红底上避免黄/金渐变 + 极粗体，改为高对比实色以利 PDF 与屏显阅读 */
+.corp-name-gradient {
+  display: block;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  color: #fffef9;
+  text-decoration: none;
+}
+.corp-name-en {
+  display: block;
+  font-size: 8px;
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: 4px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+.period {
+  text-align: center;
+  font-size: 30px;
+  margin: 4px 0 6px;
+  font-weight: 700;
+}
+.block-title {
+  display: inline-block;
+  background: var(--report-red);
+  color: #fff;
+  font-size: 29px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 5px 10px 7px;
+  margin-bottom: 2px;
+}
+.hr {
+  border-bottom: 3px solid var(--line);
+  margin-bottom: 5px;
+}
+.news-section .item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 5px 0 5px;
+  /* 四号 ≈ 14pt（与 Word 四号对齐，避免仅 14px 在部分环境下偏小） */
+  font-size: 14pt;
+  line-height: 1.55;
+  font-weight: 500;
+}
+.news-section .dot {
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  aspect-ratio: 1;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--report-red-dark);
+  color: #fff;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.news-section .item p { margin: 0; text-align: justify; }
+.news-section .item strong { font-weight: 600; }
+/* 合并为单页后，解读块与下一板块标题之间略拉开 */
+.analysis-box + .block-title {
+  margin-top: 10px;
+}
+.analysis-box {
+  margin: 6px 0;
+  background: var(--pink-bg);
+  padding: 6px 8px 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+.analysis-title {
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 2px;
+  display: inline-block;
+  background: #d8d8d8;
+  color: #111;
+  padding: 2px 8px 3px;
+  border-radius: 2px;
+}
+/* 父级为 flex 列时子项默认 stretch，会把灰底拉满一行；仅包住文字宽度 */
+.analysis-box > .analysis-title {
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+.interpretation-headline {
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 100px;
+  gap: 7px;
+  align-items: stretch;
+}
+.interpretation-vertical.analysis-grid {
+  min-height: 168px;
+}
+.rows {
+  border: 1px solid #bb7a80;
+  background: #f4dadc;
+}
+.interpretation-point-rows.rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 168px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  border-bottom: 1px solid #d09ea3;
+  min-height: 36px;
+}
+.interpretation-point-rows .row {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.row:last-child { border-bottom: 0; }
+.key {
+  background: var(--report-red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.key-compact {
+  white-space: pre-line;
+  line-height: 1.15;
+  font-size: 11px;
+  padding: 2px 2px;
+}
+.val {
+  background: var(--pink-row);
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 4px 6px;
+  font-weight: 700;
+  white-space: pre-line;
+}
+.interpretation-point-rows .val {
+  display: flex;
+  align-items: center;
+}
+.val-point {
+  font-size: 12px;
+  font-weight: 600;
+}
+.interpretation-point-rows .key {
+  align-self: stretch;
+}
+.analysis-body {
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 700;
+  white-space: pre-line;
+}
+.interpretation-horizontal {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+  min-height: 140px;
+  align-items: stretch;
+}
+.h-col {
+  background: #fffefb;
+  border: 1px solid #c9a0a5;
+  border-radius: 6px;
+  padding: 6px 6px 8px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.h-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.h-num {
+  flex: 0 0 22px;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--report-red-dark);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.h-topic {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--report-red-dark);
+}
+.h-body {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #222;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.interpretation-vertical .arrow-panel {
+  border-left: 2px solid #aa5a5d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  position: relative;
+  font-size: 22px;
+  line-height: 1.15;
+  text-align: center;
+  font-weight: 900;
+  padding-left: 18px;
+  min-height: 168px;
+}
+.interpretation-vertical .arrow-panel::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translate(-100%, -50%);
+  border-width: 11px 14px 11px 0;
+  border-style: solid;
+  border-color: transparent #9b0000 transparent transparent;
+}
+/* 页码仅由 PDF 导出时注入，此处定义样式供 WeasyPrint / wkhtml 使用 */
+.page-no {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  color: var(--report-red);
+  font-size: 26px;
+  font-weight: 900;
+}
+.page-no::before,
+.page-no::after {
+  content: "";
+  width: 120px;
+  border-bottom: 3px solid #cf9ea1;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+  /* 屏幕预览 body 为灰色；打印/PDF 去掉灰边，避免浏览器默认边距露出底色 */
+  body {
+    background: #fff !important;
+  }
+  /* 市场监控（图表）在 PDF/打印中单独起页 */
+  .page-charts-only {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+
+.page-section {
+  margin-top: 6px;
+}
+.page > .block-title:first-child {
+  margin-top: 0;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.chart-card img {
+  width: 100%;
+  border: 1px solid #ddd;
+}
+.chart-card h4 {
+  margin: 2px 0;
+  font-size: 16px;
+}
